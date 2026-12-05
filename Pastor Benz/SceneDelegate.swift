@@ -60,10 +60,18 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             name: Notification.Name("NotificationTapped"),
             object: nil
         )
+
+        // A tap that launched the app arrived before this point; route it now.
+        if let url = NotificationLink.takePending() {
+            navigator.route(url)
+        }
     }
 
     @objc private func handleNotificationTap(_ notification: Notification) {
+        // Warm/background tap: the observer is live, so route and drop the
+        // pending copy to avoid routing the same link twice.
         if let url = notification.userInfo?["url"] as? URL {
+            _ = NotificationLink.takePending()
             navigator.route(url)
         }
     }

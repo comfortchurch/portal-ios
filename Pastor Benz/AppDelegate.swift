@@ -63,7 +63,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate, MessagingDelegate, UNUser
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
         let userInfo = response.notification.request.content.userInfo
-        if let link = userInfo["link"] as? String, let url = URL(string: link) {
+        if let url = NotificationLink.url(from: userInfo, base: baseURL) {
+            // Cold start: SceneDelegate isn't listening yet, so keep the link
+            // for it to pick up once the navigator has started.
+            NotificationLink.setPending(url)
             NotificationCenter.default.post(
                 name: Notification.Name("NotificationTapped"),
                 object: nil,

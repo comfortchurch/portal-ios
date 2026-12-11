@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import HotwireNative
 import UserNotifications
 import FirebaseMessaging
@@ -12,6 +13,8 @@ final class NotificationBridgeComponent: BridgeComponent {
             handleConnect(message: message)
         case "requestPermission":
             requestNotificationPermission(message: message)
+        case "openNotificationSettings":
+            openNotificationSettings(message: message)
         case "redirectUser":
             // No-op — web handles navigation via Turbo.visit
             break
@@ -46,6 +49,32 @@ final class NotificationBridgeComponent: BridgeComponent {
         }
     }
     
+    /// Opens this app's notification settings so a member who blocked notifications can turn
+    /// them back on. iOS only shows the permission prompt once, so this is the only way back.
+    private func openNotificationSettings(message: Message) {
+        Task { @MainActor in
+            let urlString: String
+            if #available(iOS 16.0, *) {
+                urlString = UIApplication.openNotificationSettingsURLString
+            } else {
+                urlString = UIApplication.openSettingsURLString
+            }
+            var opened = false
+            if let url = URL(string: urlString) {
+                opened = await UIApplication.shared.open(url)
+            }
+            let payload: [String: Any] = ["opened": opened]
+            if let jsonData = try? JSONSerialization.data(withJSONObject: payload),
+               let jsonString = String(data: jsonData, encoding: .utf8) {
+                do {
+                    try await self.reply(to: "openNotificationSettings", with: jsonString)
+                } catch {
+                    print("⚠️ NotificationBridgeComponent: reply error - \(error)")
+                }
+            }
+        }
+    }
+
     private func requestNotificationPermission(message: Message) {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
             Task { @MainActor in

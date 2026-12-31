@@ -63,11 +63,22 @@ class AppDelegate: UIResponder, UIApplicationDelegate, MessagingDelegate, UNUser
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
         let userInfo = response.notification.request.content.userInfo
-        if let link = userInfo["link"] as? String, let url = URL(string: link) {
+        var payload: [AnyHashable: Any] = [:]
+
+        if let url = NotificationLink.url(from: userInfo, base: baseURL) {
+            NotificationLink.setPending(url)
+            payload["url"] = url
+        }
+        if let deliveryID = NotificationLink.deliveryID(from: userInfo) {
+            NotificationLink.setPendingDeliveryID(deliveryID)
+            payload["delivery_id"] = deliveryID
+        }
+
+        if !payload.isEmpty {
             NotificationCenter.default.post(
                 name: Notification.Name("NotificationTapped"),
                 object: nil,
-                userInfo: ["url": url]
+                userInfo: payload
             )
         }
         completionHandler()

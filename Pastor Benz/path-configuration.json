@@ -1,0 +1,80 @@
+{
+  "settings": {
+    "tabs": [
+      {
+        "id": "home",
+        "title": "Home",
+        "title_en": "Home",
+        "title_ta": "முகப்பு",
+        "path": "/",
+        "ios_sf_symbol": "house",
+        "ios_sf_symbol_selected": "house.fill"
+      },
+      {
+        "id": "videos",
+        "title": "Videos",
+        "title_en": "Videos",
+        "title_ta": "வீடியோக்கள்",
+        "path": "/videos/",
+        "ios_sf_symbol": "play.circle",
+        "ios_sf_symbol_selected": "play.circle.fill"
+      },
+      {
+        "id": "find_us",
+        "title": "Find Us",
+        "title_en": "Find Us",
+        "title_ta": "இருப்பிடம்",
+        "path": "/find-us",
+        "ios_sf_symbol": "mappin.and.ellipse",
+        "ios_sf_symbol_selected": "mappin.circle.fill"
+      },
+      {
+        "id": "offerings",
+        "title": "Offering",
+        "title_en": "Offering",
+        "title_ta": "பங்களிப்பு",
+        "path": "/offerings",
+        "ios_sf_symbol": "gift",
+        "ios_sf_symbol_selected": "gift.fill"
+      }
+    ]
+  },
+  "rules": [
+    {
+      "patterns": [".*"],
+      "properties": {
+        "context": "default",
+        "pull_to_refresh_enabled": true
+      }
+    },
+    {
+      "patterns": [
+        "/accounts/.*",
+        "/registration/form/.*",
+        "/website/prayer-request/?$",
+        "/website/prayer-request/quick/?$",
+        "/website/technical-support/?$",
+        "/website/believer-services/request/?$",
+        "/website/online-believer-services/request/?$",
+        "/business/new/?$",
+        "/notifications/activate/?$"
+      ],
+      "properties": {
+        "context": "modal",
+        "pull_to_refresh_enabled": false,
+        "modal_dismiss_gesture_enabled": true,
+        "modal_style": "large"
+      }
+    },
+    {
+      "patterns": [
+        "/accounts/login/?$",
+        "/accounts/verify/?$"
+      ],
+      "properties": {
+        "context": "default",
+        "pull_to_refresh_enabled": false
+      }
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import HotwireNative
 import UIKit
+import WebKit
 
 let baseURL = URL(string: "https://portal-v2.comfortchurch.in")!
 // For local dev: URL(string: "http://localhost:8000")!
@@ -20,10 +21,17 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, PathConfigurationDelega
         guard let windowScene = scene as? UIWindowScene else { return }
 
         configureHotwire()
+        Theme.apply()
 
         window = UIWindow(windowScene: windowScene)
+        window?.backgroundColor = Theme.background
+        window?.tintColor = Theme.tint
+        window?.overrideUserInterfaceStyle = .light
         window?.rootViewController = tabBarController
         window?.makeKeyAndVisible()
+
+        tabBarController.view.backgroundColor = Theme.background
+        Theme.apply(to: tabBarController.tabBar)
 
         loadTabs()
 
@@ -59,6 +67,16 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, PathConfigurationDelega
         Hotwire.config.defaultViewController = { url in
             CustomWebViewController(url: url)
         }
+        Hotwire.config.makeCustomWebView = { configuration in
+            let webView = WKWebView(frame: .zero, configuration: configuration)
+            #if DEBUG
+            if #available(iOS 16.4, *) {
+                webView.isInspectable = true
+            }
+            #endif
+            Theme.apply(to: webView)
+            return webView
+        }
 
         Hotwire.registerBridgeComponents([
             ShareBridgeComponent.self,
@@ -80,6 +98,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, PathConfigurationDelega
         let tabs = tabSpecs.map { $0.hotwireTab(baseURL: baseURL, language: language) }
         tabBarController.load(tabs)
         applySelectedTabImages()
+        applyThemeChrome()
         tabsAreLoaded = true
     }
 
@@ -103,12 +122,25 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, PathConfigurationDelega
             controller.tabBarItem.selectedImage = UIImage(systemName: spec.selectedSymbol)
         }
         applySelectedTabImages()
+        applyThemeChrome()
     }
 
     private func applySelectedTabImages() {
         tabBarController.viewControllers?.enumerated().forEach { index, controller in
             guard tabSpecs.indices.contains(index) else { return }
             controller.tabBarItem.selectedImage = UIImage(systemName: tabSpecs[index].selectedSymbol)
+        }
+    }
+
+    private func applyThemeChrome() {
+        tabBarController.view.backgroundColor = Theme.background
+        Theme.apply(to: tabBarController.tabBar)
+        tabBarController.viewControllers?.forEach { controller in
+            controller.view.backgroundColor = Theme.background
+            if let navigationController = controller as? UINavigationController {
+                navigationController.view.backgroundColor = Theme.background
+                Theme.apply(to: navigationController.navigationBar)
+            }
         }
     }
 

@@ -9,12 +9,14 @@ class CustomWebViewController: HotwireWebViewController {
         super.viewDidLoad()
         navigationItem.largeTitleDisplayMode = .never
         extendedLayoutIncludesOpaqueBars = false
+        applyThemeBackground()
         pinVisitableViewToSafeArea()
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         navigationController?.setNavigationBarHidden(false, animated: animated)
+        applyThemeBackground()
         refreshNavigationChrome()
     }
 
@@ -25,6 +27,7 @@ class CustomWebViewController: HotwireWebViewController {
 
     override func visitableDidActivateWebView(_ webView: WKWebView) {
         super.visitableDidActivateWebView(webView)
+        Theme.apply(to: webView)
         configureWebViewInsets(webView)
     }
 
@@ -54,6 +57,14 @@ class CustomWebViewController: HotwireWebViewController {
             visitableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             visitableView.trailingAnchor.constraint(equalTo: view.trailingAnchor)
         ])
+    }
+
+    private func applyThemeBackground() {
+        Theme.apply(to: self)
+        visitableView.backgroundColor = Theme.background
+        if let webView = visitableView.webView {
+            Theme.apply(to: webView)
+        }
     }
 
     private func configureWebViewInsets(_ webView: WKWebView) {

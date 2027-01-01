@@ -110,7 +110,7 @@ final class NavButtonBridgeComponent: BridgeComponent {
     private func makeFallbackItem(for button: NavButton) -> UIBarButtonItem {
         let itemButton = BadgedButton(type: .system)
         itemButton.accessibilityLabel = button.title
-        itemButton.tintColor = .label
+        itemButton.tintColor = Theme.tint
         itemButton.badgeValue = visibleBadgeCount(button.badge)
         itemButton.addAction(UIAction { [weak self] _ in
             self?.replyTap(id: button.id)

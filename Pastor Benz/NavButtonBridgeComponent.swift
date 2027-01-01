@@ -7,6 +7,9 @@ import UIKit
 final class NavButtonBridgeComponent: BridgeComponent {
     override class var name: String { "nav-button" }
 
+    private var cachedButtons: [NavButton] = []
+    private var barItemsByID: [String: UIBarButtonItem] = [:]
+
     private var viewController: UIViewController? {
         delegate?.destination as? UIViewController
     }
@@ -15,40 +18,109 @@ final class NavButtonBridgeComponent: BridgeComponent {
         guard message.event == "connect" else { return }
         guard let payload: ConnectPayload = message.data() else {
             print("⚠️ NavButtonBridgeComponent: failed to decode connect payload")
+            restoreButtonsFromPageIfNeeded()
             return
         }
-        render(buttons: payload.buttons)
+        cachedButtons = payload.buttons
+        renderCachedButtons()
     }
 
-    override func onViewWillDisappear() {
-        viewController?.navigationItem.rightBarButtonItems = nil
+    override func onViewWillAppear() {
+        reapplyButtons()
     }
 
-    private func render(buttons: [NavButton]) {
+    override func onViewDidAppear() {
+        reapplyButtons()
+        restoreButtonsFromPageIfNeeded()
+    }
+
+    /// Re-apply the last payload. Connect can arrive before the controller is
+    /// on screen, and a later visit must not depend on pull-to-refresh.
+    func reapplyButtons() {
+        guard !cachedButtons.isEmpty else { return }
+        renderCachedButtons()
+    }
+
+    /// If the bridge connect was ignored because the destination was not
+    /// active yet, read the same payload from the page.
+    func restoreButtonsFromPageIfNeeded() {
+        guard cachedButtons.isEmpty else {
+            renderCachedButtons()
+            return
+        }
+
+        delegate?.webView?.evaluateJavaScript(
+            """
+            (function() {
+              var el = document.querySelector('[data-controller="nav-button"]');
+              return el ? (el.getAttribute('data-bridge-buttons') || '') : '';
+            })();
+            """
+        ) { [weak self] result, _ in
+            guard
+                let raw = result as? String,
+                let data = raw.data(using: .utf8),
+                let buttons = try? JSONDecoder().decode([NavButton].self, from: data),
+                !buttons.isEmpty
+            else {
+                return
+            }
+            self?.cachedButtons = buttons
+            self?.renderCachedButtons()
+        }
+    }
+
+    private func renderCachedButtons() {
         guard let viewController else { return }
 
+        barItemsByID.removeAll()
         // `rightBarButtonItems` lays out trailing-to-leading, so reverse the
         // web order (language, notifications, profile) to keep that sequence.
-        let items = buttons.reversed().map { button in
+        let items = cachedButtons.reversed().map { button in
             makeItem(for: button)
         }
         viewController.navigationItem.rightBarButtonItems = items
     }
 
     private func makeItem(for button: NavButton) -> UIBarButtonItem {
+        if #available(iOS 26.0, *) {
+            return makeSystemItem(for: button)
+        }
+        return makeFallbackItem(for: button)
+    }
+
+    @available(iOS 26.0, *)
+    private func makeSystemItem(for button: NavButton) -> UIBarButtonItem {
+        let item = UIBarButtonItem(
+            image: UIImage(systemName: symbolName(for: button)),
+            primaryAction: UIAction { [weak self] _ in
+                self?.replyTap(id: button.id)
+            }
+        )
+        item.accessibilityLabel = button.title
+        item.badge = badge(for: button.badge)
+        barItemsByID[button.id] = item
+
+        if let imageURL = button.imageURL, let url = URL(string: imageURL) {
+            loadAvatar(url, buttonID: button.id, scale: viewController?.traitCollection.displayScale ?? 3)
+        }
+        return item
+    }
+
+    private func makeFallbackItem(for button: NavButton) -> UIBarButtonItem {
         let itemButton = BadgedButton(type: .system)
         itemButton.accessibilityLabel = button.title
         itemButton.tintColor = .label
-        itemButton.badgeValue = button.badge
+        itemButton.badgeValue = visibleBadgeCount(button.badge)
         itemButton.addAction(UIAction { [weak self] _ in
             self?.replyTap(id: button.id)
         }, for: .touchUpInside)
 
         if let imageURL = button.imageURL, let url = URL(string: imageURL) {
-            itemButton.setSymbol(button.iosImage ?? "person.crop.circle")
+            itemButton.setSymbol(symbolName(for: button))
             loadAvatar(url, onto: itemButton)
         } else {
-            itemButton.setSymbol(button.iosImage ?? "circle")
+            itemButton.setSymbol(symbolName(for: button))
         }
 
         let item = UIBarButtonItem(customView: itemButton)
@@ -56,7 +128,44 @@ final class NavButtonBridgeComponent: BridgeComponent {
         return item
     }
 
+    /// The server sends `bell.badge` when unread > 0. That symbol already
+    /// draws a badge circle; combined with a custom overlay it becomes a
+    /// blank white dot on Liquid Glass. Use the plain symbol and a real count.
+    private func symbolName(for button: NavButton) -> String {
+        let raw = button.iosImage ?? "circle"
+        if raw == "bell.badge" || raw.hasPrefix("bell.badge") {
+            return "bell"
+        }
+        return raw
+    }
+
+    @available(iOS 26.0, *)
+    private func badge(for count: Int?) -> UIBarButtonItem.Badge? {
+        guard let count = visibleBadgeCount(count) else { return nil }
+        var badge = UIBarButtonItem.Badge.count(count)
+        badge.backgroundColor = .systemRed
+        badge.foregroundColor = .white
+        return badge
+    }
+
+    private func visibleBadgeCount(_ count: Int?) -> Int? {
+        guard let count, count > 0 else { return nil }
+        return count
+    }
+
+    private func loadAvatar(_ url: URL, buttonID: String, scale: CGFloat) {
+        loadAvatarImage(url, scale: scale) { [weak self] image in
+            self?.barItemsByID[buttonID]?.image = image.withRenderingMode(.alwaysOriginal)
+        }
+    }
+
     private func loadAvatar(_ url: URL, onto button: BadgedButton) {
+        loadAvatarImage(url, scale: button.traitCollection.displayScale) { image in
+            button.setAvatar(image)
+        }
+    }
+
+    private func loadAvatarImage(_ url: URL, scale: CGFloat, completion: @escaping (UIImage) -> Void) {
         let size = CGSize(width: 28, height: 28)
         let processor = DownsamplingImageProcessor(size: size)
             |> RoundCornerImageProcessor(cornerRadius: 14)
@@ -64,13 +173,13 @@ final class NavButtonBridgeComponent: BridgeComponent {
             with: url,
             options: [
                 .processor(processor),
-                .scaleFactor(button.traitCollection.displayScale),
+                .scaleFactor(scale),
                 .cacheOriginalImage
             ]
         ) { result in
             guard case .success(let value) = result else { return }
             DispatchQueue.main.async {
-                button.setAvatar(value.image)
+                completion(value.image)
             }
         }
     }
@@ -128,7 +237,7 @@ private extension NavButtonBridgeComponent {
     }
 }
 
-/// Compact bar-button control that can show a numeric badge.
+/// Compact bar-button control that can show a numeric badge on iOS 18.
 private final class BadgedButton: UIButton {
     private let badgeLabel = UILabel()
 
@@ -187,6 +296,7 @@ private final class BadgedButton: UIButton {
     private func updateBadge() {
         guard let badgeValue, badgeValue > 0 else {
             badgeLabel.isHidden = true
+            badgeLabel.text = nil
             return
         }
         badgeLabel.isHidden = false

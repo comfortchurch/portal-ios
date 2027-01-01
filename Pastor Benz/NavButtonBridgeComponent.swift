@@ -64,7 +64,7 @@ final class NavButtonBridgeComponent: BridgeComponent {
             with: url,
             options: [
                 .processor(processor),
-                .scaleFactor(itemButton.traitCollection.displayScale),
+                .scaleFactor(button.traitCollection.displayScale),
                 .cacheOriginalImage
             ]
         ) { result in

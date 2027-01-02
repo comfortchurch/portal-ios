@@ -174,10 +174,10 @@ final class AppUpdateCoordinator {
             guard let self else { return }
             if case .completed(let listing) = await self.fetcher.fetchStoreListing(),
                let resolved = listing?.storeURL {
-                UIApplication.shared.open(resolved)
+                await UIApplication.shared.open(resolved)
                 return
             }
-            UIApplication.shared.open(Self.fallbackStoreURL)
+            await UIApplication.shared.open(Self.fallbackStoreURL)
         }
     }
 

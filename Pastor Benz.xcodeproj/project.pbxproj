@@ -13,7 +13,18 @@
 		F4E4C31E2ED9F314008E940D /* HotwireNative in Frameworks */ = {isa = PBXBuildFile; productRef = F4E4C31D2ED9F314008E940D /* HotwireNative */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		F4A11CE12F9000010000000B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F4E4C2FC2ED9F2EB008E940D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F4E4C3032ED9F2EB008E940D;
+			remoteInfo = "Pastor Benz";
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		F4A11CE12F90000100000001 /* Pastor BenzTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Pastor BenzTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		F4E4C3042ED9F2EB008E940D /* Pastor Benz.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Pastor Benz.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -28,6 +39,11 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		F4A11CE12F90000100000006 /* Pastor BenzTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "Pastor BenzTests";
+			sourceTree = "<group>";
+		};
 		F4E4C3062ED9F2EB008E940D /* Pastor Benz */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -39,6 +55,13 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		F4A11CE12F90000100000004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		F4E4C3012ED9F2EB008E940D /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -57,6 +80,7 @@
 			isa = PBXGroup;
 			children = (
 				F4E4C3062ED9F2EB008E940D /* Pastor Benz */,
+				F4A11CE12F90000100000006 /* Pastor BenzTests */,
 				F4E4C3052ED9F2EB008E940D /* Products */,
 			);
 			sourceTree = "<group>";
@@ -65,6 +89,7 @@
 			isa = PBXGroup;
 			children = (
 				F4E4C3042ED9F2EB008E940D /* Pastor Benz.app */,
+				F4A11CE12F90000100000001 /* Pastor BenzTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -98,6 +123,29 @@
 			productReference = F4E4C3042ED9F2EB008E940D /* Pastor Benz.app */;
 			productType = "com.apple.product-type.application";
 		};
+		F4A11CE12F90000100000002 /* Pastor BenzTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F4A11CE12F90000100000009 /* Build configuration list for PBXNativeTarget "Pastor BenzTests" */;
+			buildPhases = (
+				F4A11CE12F90000100000003 /* Sources */,
+				F4A11CE12F90000100000004 /* Frameworks */,
+				F4A11CE12F90000100000005 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F4A11CE12F9000010000000A /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				F4A11CE12F90000100000006 /* Pastor BenzTests */,
+			);
+			name = "Pastor BenzTests";
+			packageProductDependencies = (
+			);
+			productName = "Pastor BenzTests";
+			productReference = F4A11CE12F90000100000001 /* Pastor BenzTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -108,6 +156,10 @@
 				LastSwiftUpdateCheck = 1640;
 				LastUpgradeCheck = 2620;
 				TargetAttributes = {
+					F4A11CE12F90000100000002 = {
+						CreatedOnToolsVersion = 16.4;
+						TestTargetID = F4E4C3032ED9F2EB008E940D;
+					};
 					F4E4C3032ED9F2EB008E940D = {
 						CreatedOnToolsVersion = 16.4;
 					};
@@ -133,11 +185,19 @@
 			projectRoot = "";
 			targets = (
 				F4E4C3032ED9F2EB008E940D /* Pastor Benz */,
+				F4A11CE12F90000100000002 /* Pastor BenzTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		F4A11CE12F90000100000005 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		F4E4C3022ED9F2EB008E940D /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -148,6 +208,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		F4A11CE12F90000100000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		F4E4C3002ED9F2EB008E940D /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -157,7 +224,57 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		F4A11CE12F9000010000000A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F4E4C3032ED9F2EB008E940D /* Pastor Benz */;
+			targetProxy = F4A11CE12F9000010000000B /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		F4A11CE12F90000100000007 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.5;
+				PRODUCT_BUNDLE_IDENTIFIER = "in.comfortchurch.portal.tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Pastor Benz.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Pastor Benz";
+			};
+			name = Debug;
+		};
+		F4A11CE12F90000100000008 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.5;
+				PRODUCT_BUNDLE_IDENTIFIER = "in.comfortchurch.portal.tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Pastor Benz.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Pastor Benz";
+			};
+			name = Release;
+		};
 		F4E4C3182ED9F2EC008E940D /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -362,6 +479,15 @@
 			buildConfigurations = (
 				F4E4C3182ED9F2EC008E940D /* Debug */,
 				F4E4C3192ED9F2EC008E940D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F4A11CE12F90000100000009 /* Build configuration list for PBXNativeTarget "Pastor BenzTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F4A11CE12F90000100000007 /* Debug */,
+				F4A11CE12F90000100000008 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

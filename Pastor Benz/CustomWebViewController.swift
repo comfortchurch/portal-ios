@@ -4,7 +4,7 @@ import WebKit
 
 class CustomWebViewController: HotwireWebViewController {
     private var didPinVisitableViewToSafeArea = false
-    private lazy var homeLogoItem = makeHomeLogoItem()
+    private lazy var tabRootLogoItem = makeTabRootLogoItem()
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -84,12 +84,12 @@ class CustomWebViewController: HotwireWebViewController {
     }
 
     private func applyPageTitle() {
-        if showsHomeLogo {
-            showHomeLogo()
+        if showsTabRootLogo {
+            showTabRootLogo()
             return
         }
 
-        hideHomeLogo()
+        hideTabRootLogo()
 
         if let title = visitableView.webView?.title, !title.isEmpty {
             navigationItem.title = title
@@ -97,37 +97,38 @@ class CustomWebViewController: HotwireWebViewController {
         }
 
         visitableView.webView?.evaluateJavaScript("document.title") { [weak self] result, _ in
-            guard let self, !self.showsHomeLogo else { return }
+            guard let self, !self.showsTabRootLogo else { return }
             guard let title = result as? String, !title.isEmpty else { return }
             self.navigationItem.title = title
         }
     }
 
-    /// Only the Home tab root replaces the leading title with the church mark.
-    /// Pushed Home pages and the other tabs keep their text titles.
-    private var showsHomeLogo: Bool {
-        let path = currentVisitableURL.path
-        let isHomePath = path.isEmpty || path == "/"
-        let isRoot = navigationController == nil
-            || navigationController?.viewControllers.first === self
-        return isHomePath && isRoot
+    /// Every bottom-tab root replaces the leading title with the church mark.
+    /// Pushed pages and modal screens keep their text titles.
+    private var showsTabRootLogo: Bool {
+        guard let navigationController else {
+            return tabBarController != nil
+        }
+        guard navigationController.viewControllers.first === self else { return false }
+        guard navigationController.presentingViewController == nil else { return false }
+        return tabBarController != nil || navigationController.tabBarController != nil
     }
 
-    private func showHomeLogo() {
+    private func showTabRootLogo() {
         navigationItem.title = nil
         navigationItem.titleView = nil
         navigationItem.backButtonTitle = "Comfort Church"
-        navigationItem.leftBarButtonItem = homeLogoItem
+        navigationItem.leftBarButtonItem = tabRootLogoItem
         navigationItem.leftItemsSupplementBackButton = false
     }
 
-    private func hideHomeLogo() {
-        if navigationItem.leftBarButtonItem === homeLogoItem {
+    private func hideTabRootLogo() {
+        if navigationItem.leftBarButtonItem === tabRootLogoItem {
             navigationItem.leftBarButtonItem = nil
         }
     }
 
-    private func makeHomeLogoItem() -> UIBarButtonItem {
+    private func makeTabRootLogoItem() -> UIBarButtonItem {
         let imageView = UIImageView(image: UIImage(named: "HomeLogo"))
         imageView.contentMode = .scaleAspectFit
         imageView.translatesAutoresizingMaskIntoConstraints = false

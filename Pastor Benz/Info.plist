@@ -4,6 +4,12 @@
 <dict>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>Comfort Church uses the camera so you can take a photo for Sunday School and other forms.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Comfort Church uses your photo library so you can attach a photo for Sunday School and other forms.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Comfort Church uses the microphone when a form asks you to record audio or video.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>

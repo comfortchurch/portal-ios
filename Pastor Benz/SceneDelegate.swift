@@ -67,7 +67,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, PathConfigurationDelega
         Hotwire.config.defaultViewController = { url in
             CustomWebViewController(url: url)
         }
+        Hotwire.registerRouteDecisionHandlers([
+            MinistryRouteDecisionHandler(),
+            AppNavigationRouteDecisionHandler(),
+            SafariViewControllerRouteDecisionHandler(),
+            SystemNavigationRouteDecisionHandler()
+        ])
         Hotwire.config.makeCustomWebView = { configuration in
+            MinistryNavigation.captureSessionConfiguration(configuration)
             configuration.userContentController.addUserScript(LoginLinkPromotion.script)
             let webView = WKWebView(frame: .zero, configuration: configuration)
             #if DEBUG

@@ -9,6 +9,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, PathConfigurationDelega
     var window: UIWindow?
 
     private let tabBarController = HotwireTabBarController()
+    private let appUpdateCoordinator = AppUpdateCoordinator()
     private var tabSpecs: [NativeTabSpec] = NativeTabs.bundledSpecs()
     private var tabsAreLoaded = false
     private var handledNotificationKeys = Set<String>()
@@ -57,6 +58,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, PathConfigurationDelega
         }
 
         refreshTabsFromServer()
+        appUpdateCoordinator.start(from: window)
+    }
+
+    func sceneWillEnterForeground(_ scene: UIScene) {
+        appUpdateCoordinator.checkIfNeeded()
     }
 
     private func configureHotwire() {

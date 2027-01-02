@@ -1,8 +1,18 @@
 import Foundation
 
+enum AppStoreListingFetch: Equatable {
+    case failed
+    case completed(AppStoreListing?)
+}
+
+enum AppUpdateConfigFetch: Equatable {
+    case failed
+    case completed(AppUpdateConfig?)
+}
+
 protocol AppUpdateFetching {
-    func fetchStoreListing() async -> AppStoreListing?
-    func fetchConfig() async -> AppUpdateConfig?
+    func fetchStoreListing() async -> AppStoreListingFetch
+    func fetchConfig() async -> AppUpdateConfigFetch
 }
 
 struct AppUpdateService: AppUpdateFetching {
@@ -13,23 +23,24 @@ struct AppUpdateService: AppUpdateFetching {
 
     var session: URLSession = .shared
 
-    func fetchStoreListing() async -> AppStoreListing? {
-        guard let data = await get(Self.lookupURL) else { return nil }
-        return AppUpdateJSON.storeListing(from: data)
-    }
-
-    func fetchConfig() async -> AppUpdateConfig? {
-        guard let (data, response) = await getWithResponse(Self.configURL) else {
-            return nil
+    func fetchStoreListing() async -> AppStoreListingFetch {
+        guard let (data, response) = await getWithResponse(Self.lookupURL) else {
+            return .failed
         }
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
-            return nil
+            return .failed
         }
-        return AppUpdateJSON.config(from: data)
+        return .completed(AppUpdateJSON.storeListing(from: data))
     }
 
-    private func get(_ url: URL) async -> Data? {
-        await getWithResponse(url)?.0
+    func fetchConfig() async -> AppUpdateConfigFetch {
+        guard let (data, response) = await getWithResponse(Self.configURL) else {
+            return .failed
+        }
+        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+            return .failed
+        }
+        return .completed(AppUpdateJSON.config(from: data))
     }
 
     private func getWithResponse(_ url: URL) async -> (Data, URLResponse)? {

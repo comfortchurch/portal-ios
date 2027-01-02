@@ -68,6 +68,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, PathConfigurationDelega
             CustomWebViewController(url: url)
         }
         Hotwire.config.makeCustomWebView = { configuration in
+            configuration.userContentController.addUserScript(LoginLinkPromotion.script)
             let webView = WKWebView(frame: .zero, configuration: configuration)
             #if DEBUG
             if #available(iOS 16.4, *) {

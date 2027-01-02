@@ -31,12 +31,18 @@ class CustomWebViewController: HotwireWebViewController {
         super.visitableDidActivateWebView(webView)
         Theme.apply(to: webView)
         configureWebViewInsets(webView)
+        LoginLinkPromotion.install(on: webView)
+        observeWebViewURL(webView)
     }
 
     override func visitableDidRender() {
         super.visitableDidRender()
+        if let webView = visitableView.webView {
+            LoginLinkPromotion.install(on: webView)
+        }
         refreshNavigationChrome()
         detectLanguage()
+        recoverReplacedLoginIfNeeded()
     }
 
     /// The portal uses `viewport-fit=cover` and, with `NativeChrome/1`, drops
@@ -111,7 +117,57 @@ class CustomWebViewController: HotwireWebViewController {
         }
         guard navigationController.viewControllers.first === self else { return false }
         guard navigationController.presentingViewController == nil else { return false }
+        guard tabBarController != nil || navigationController.tabBarController != nil else { return false }
+        // A frame navigation can replace the root page in place. Only the tab's
+        // own URL keeps the logo; Login and other replaced pages use a text title.
+        return normalizedPath(visibleURL) == normalizedPath(initialVisitableURL)
+    }
+
+    private var visibleURL: URL {
+        visitableView.webView?.url ?? currentVisitableURL
+    }
+
+    private var urlObservation: NSKeyValueObservation?
+    private var isRecoveringLoginVisit = false
+
+    private func observeWebViewURL(_ webView: WKWebView) {
+        urlObservation = webView.observe(\.url, options: [.new]) { [weak self] _, _ in
+            DispatchQueue.main.async {
+                self?.refreshNavigationChrome()
+                self?.recoverReplacedLoginIfNeeded()
+            }
+        }
+    }
+
+    /// If a login tap still replaced this tab root, put the tab page back and
+    /// push Login so it has a text title and a back button.
+    private func recoverReplacedLoginIfNeeded() {
+        guard !isRecoveringLoginVisit else { return }
+        guard isTabRootController else { return }
+        guard normalizedPath(visibleURL) == "/accounts/login" else { return }
+        guard let tabs = tabBarController as? HotwireTabBarController else { return }
+
+        isRecoveringLoginVisit = true
+        let loginURL = visibleURL
+        let rootURL = initialVisitableURL
+        tabs.route(rootURL, options: VisitOptions(action: .replace), parameters: nil)
+        DispatchQueue.main.async { [weak self] in
+            tabs.route(loginURL)
+            self?.isRecoveringLoginVisit = false
+        }
+    }
+
+    private var isTabRootController: Bool {
+        guard let navigationController else { return false }
+        guard navigationController.viewControllers.first === self else { return false }
+        guard navigationController.presentingViewController == nil else { return false }
         return tabBarController != nil || navigationController.tabBarController != nil
+    }
+
+    private func normalizedPath(_ url: URL) -> String {
+        let path = url.path
+        if path.isEmpty || path == "/" { return "/" }
+        return path.hasSuffix("/") ? String(path.dropLast()) : path
     }
 
     private func showTabRootLogo() {

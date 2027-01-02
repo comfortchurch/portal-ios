@@ -4,6 +4,7 @@ import WebKit
 
 class CustomWebViewController: HotwireWebViewController {
     private var didPinVisitableViewToSafeArea = false
+    private lazy var homeLogoItem = makeHomeLogoItem()
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -11,6 +12,7 @@ class CustomWebViewController: HotwireWebViewController {
         extendedLayoutIncludesOpaqueBars = false
         applyThemeBackground()
         pinVisitableViewToSafeArea()
+        applyPageTitle()
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -82,15 +84,67 @@ class CustomWebViewController: HotwireWebViewController {
     }
 
     private func applyPageTitle() {
+        if showsHomeLogo {
+            showHomeLogo()
+            return
+        }
+
+        hideHomeLogo()
+
         if let title = visitableView.webView?.title, !title.isEmpty {
             navigationItem.title = title
             return
         }
 
         visitableView.webView?.evaluateJavaScript("document.title") { [weak self] result, _ in
+            guard let self, !self.showsHomeLogo else { return }
             guard let title = result as? String, !title.isEmpty else { return }
-            self?.navigationItem.title = title
+            self.navigationItem.title = title
         }
+    }
+
+    /// Only the Home tab root replaces the leading title with the church mark.
+    /// Pushed Home pages and the other tabs keep their text titles.
+    private var showsHomeLogo: Bool {
+        let path = currentVisitableURL.path
+        let isHomePath = path.isEmpty || path == "/"
+        let isRoot = navigationController == nil
+            || navigationController?.viewControllers.first === self
+        return isHomePath && isRoot
+    }
+
+    private func showHomeLogo() {
+        navigationItem.title = nil
+        navigationItem.titleView = nil
+        navigationItem.backButtonTitle = "Comfort Church"
+        navigationItem.leftBarButtonItem = homeLogoItem
+        navigationItem.leftItemsSupplementBackButton = false
+    }
+
+    private func hideHomeLogo() {
+        if navigationItem.leftBarButtonItem === homeLogoItem {
+            navigationItem.leftBarButtonItem = nil
+        }
+    }
+
+    private func makeHomeLogoItem() -> UIBarButtonItem {
+        let imageView = UIImageView(image: UIImage(named: "HomeLogo"))
+        imageView.contentMode = .scaleAspectFit
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        imageView.isAccessibilityElement = true
+        imageView.accessibilityLabel = "Comfort Church"
+        imageView.accessibilityTraits = .image
+        NSLayoutConstraint.activate([
+            imageView.widthAnchor.constraint(equalToConstant: 30),
+            imageView.heightAnchor.constraint(equalToConstant: 30)
+        ])
+
+        let item = UIBarButtonItem(customView: imageView)
+        item.accessibilityLabel = "Comfort Church"
+        if #available(iOS 26.0, *) {
+            item.hidesSharedBackground = true
+        }
+        return item
     }
 
     private var navButtonComponent: NavButtonBridgeComponent? {
